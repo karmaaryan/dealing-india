@@ -1,9 +1,86 @@
-import React from 'react';
-import { FiX, FiCheckCircle, FiClock, FiXCircle, FiAlertCircle, FiCalendar, FiUser, FiMessageSquare, FiRefreshCw } from 'react-icons/fi';
+import React, { useState, useEffect, useRef } from 'react';
+import { FiX, FiCheckCircle, FiClock, FiXCircle, FiAlertCircle, FiCalendar, FiUser, FiMessageSquare, FiRefreshCw, FiSend } from 'react-icons/fi';
 import { motion, AnimatePresence } from 'framer-motion';
+import api from '../../../../shared/utils/api';
+import toast from 'react-hot-toast';
+import { initializeSocket, getSocket } from '../../../../shared/utils/socket';
 
-const TicketDetailModal = ({ isOpen, onClose, ticket }) => {
+const TicketDetailModal = ({ isOpen, onClose, ticket, onUpdate }) => {
+  const [reply, setReply] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [messages, setMessages] = useState([]);
+  const socketRef = useRef(null);
+  const messagesEndRef = useRef(null);
+
+  useEffect(() => {
+    if (isOpen && ticket) {
+      setMessages(ticket.messages || []);
+      
+      // Initialize socket and join ticket room
+      const token = localStorage.getItem('vendor-token');
+      if (token) {
+        const socket = initializeSocket(token);
+        socketRef.current = socket;
+
+        if (socket) {
+          socket.emit('join_ticket_room', { ticketId: ticket._id });
+
+          socket.on('ticket_message', (newMessage) => {
+            console.log('Received new ticket message:', newMessage);
+            setMessages((prev) => {
+              const exists = prev.find(m => m._id === newMessage._id);
+              if (exists) return prev;
+              return [...prev, newMessage];
+            });
+            setTimeout(scrollToBottom, 100);
+          });
+
+          socket.on('ticket_updated', (updatedData) => {
+            if (onUpdate) onUpdate();
+          });
+        }
+      }
+      
+      setTimeout(scrollToBottom, 300);
+    }
+
+    return () => {
+      if (socketRef.current && ticket) {
+        socketRef.current.emit('leave_ticket_room', { ticketId: ticket._id });
+        socketRef.current.off('ticket_message');
+        socketRef.current.off('ticket_updated');
+      }
+    };
+  }, [isOpen, ticket]);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   if (!isOpen || !ticket) return null;
+
+  const handleReply = async (e) => {
+    e.preventDefault();
+    if (!reply.trim()) return;
+
+    try {
+      setLoading(true);
+      const response = await api.post(`/vendor/support-tickets/${ticket._id}/reply`, {
+        message: reply.trim()
+      });
+
+      if (response.success) {
+        toast.success('Reply sent successfully');
+        setReply('');
+        if (onUpdate) onUpdate();
+      }
+    } catch (error) {
+      console.error('Error sending reply:', error);
+      toast.error(error.response?.data?.message || 'Failed to send reply');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const getStatusIcon = (status) => {
     switch (status) {
@@ -173,14 +250,14 @@ const TicketDetailModal = ({ isOpen, onClose, ticket }) => {
             )}
 
             {/* Messages/Conversation History */}
-            {ticket.messages && ticket.messages.length > 0 && (
+            {messages && messages.length > 0 && (
               <div>
                 <h3 className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
                   <FiMessageSquare className="text-gray-400" />
                   Conversation History
                 </h3>
-                <div className="space-y-3">
-                  {ticket.messages.map((message, index) => (
+                <div className="space-y-3 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
+                  {messages.map((message, index) => (
                     <div
                       key={message._id || index}
                       className={`p-4 rounded-lg ${
@@ -227,6 +304,7 @@ const TicketDetailModal = ({ isOpen, onClose, ticket }) => {
                       )}
                     </div>
                   ))}
+                  <div ref={messagesEndRef} />
                 </div>
               </div>
             )}
@@ -285,6 +363,42 @@ const TicketDetailModal = ({ isOpen, onClose, ticket }) => {
                     </p>
                   </div>
                 </div>
+              </div>
+            )}
+
+            {/* Reply Form */}
+            {ticket.status !== 'closed' && (
+              <div className="border-t border-gray-200 pt-6">
+                <h3 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
+                  <FiSend className="text-gray-400" />
+                  Send a Reply
+                </h3>
+                <form onSubmit={handleReply} className="space-y-4">
+                  <div>
+                    <textarea
+                      value={reply}
+                      onChange={(e) => setReply(e.target.value)}
+                      placeholder="Type your message here..."
+                      rows={3}
+                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all resize-none text-sm"
+                      required
+                    />
+                  </div>
+                  <div className="flex justify-end">
+                    <button
+                      type="submit"
+                      disabled={loading || !reply.trim()}
+                      className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {loading ? (
+                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      ) : (
+                        <FiSend className="text-sm" />
+                      )}
+                      {loading ? 'Sending...' : 'Send Reply'}
+                    </button>
+                  </div>
+                </form>
               </div>
             )}
           </div>
