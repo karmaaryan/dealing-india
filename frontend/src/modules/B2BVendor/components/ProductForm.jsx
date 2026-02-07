@@ -122,11 +122,6 @@ const B2BVendorProductForm = ({ initialData, isEdit, productId }) => {
         const files = Array.from(e.target.files);
         if (!files.length) return;
 
-        if (formData.images.length + files.length > 5) {
-            toast.error("Maximum 5 images allowed");
-            return;
-        }
-
         setIsUploading(true);
         try {
             const newImages = await Promise.all(
@@ -430,9 +425,6 @@ const B2BVendorProductForm = ({ initialData, isEdit, productId }) => {
                                 </div>
                                 <h3 className="text-xl font-bold text-gray-800">Product Gallery</h3>
                             </div>
-                            <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">
-                                {formData.images.length}/5
-                            </span>
                         </div>
 
                         <div className="grid grid-cols-2 gap-4 mb-6">
@@ -455,14 +447,12 @@ const B2BVendorProductForm = ({ initialData, isEdit, productId }) => {
                                     )}
                                 </div>
                             ))}
-                            {formData.images.length < 5 && (
-                                <label className="flex flex-col items-center justify-center aspect-square border-2 border-dashed border-gray-200 rounded-2xl hover:bg-purple-50 hover:border-purple-200 cursor-pointer transition-all group">
-                                    <div className="w-10 h-10 bg-slate-50 rounded-full flex items-center justify-center text-gray-400 group-hover:bg-white group-hover:text-purple-600 transition-all">
-                                        {isUploading ? <div className="w-4 h-4 border-2 border-purple-600 border-t-transparent rounded-full animate-spin"></div> : <FiPlus />}
-                                    </div>
-                                    <input type="file" onChange={handleMultipleImageUpload} className="hidden" multiple accept="image/*" disabled={isUploading} />
-                                </label>
-                            )}
+                            <label className="flex flex-col items-center justify-center aspect-square border-2 border-dashed border-gray-200 rounded-2xl hover:bg-purple-50 hover:border-purple-200 cursor-pointer transition-all group">
+                                <div className="w-10 h-10 bg-slate-50 rounded-full flex items-center justify-center text-gray-400 group-hover:bg-white group-hover:text-purple-600 transition-all">
+                                    {isUploading ? <div className="w-4 h-4 border-2 border-purple-600 border-t-transparent rounded-full animate-spin"></div> : <FiPlus />}
+                                </div>
+                                <input type="file" onChange={handleMultipleImageUpload} className="hidden" multiple accept="image/*" disabled={isUploading} />
+                            </label>
                         </div>
                         <p className="text-[10px] text-gray-400 leading-relaxed font-medium">
                             First image will be used as the main display. Recommend resolution: 800x800px.
