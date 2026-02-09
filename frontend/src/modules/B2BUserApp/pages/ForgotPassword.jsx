@@ -100,27 +100,27 @@ const ForgotPassword = () => {
             <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="bg-white/95 backdrop-blur-xl rounded-[2.5rem] p-8 sm:p-12 w-full max-w-md shadow-2xl relative overflow-hidden"
+                className="bg-white/95 backdrop-blur-xl rounded-[2rem] p-6 sm:p-8 w-full max-w-sm shadow-2xl relative overflow-hidden"
             >
                 {/* Decoration */}
-                <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-primary-400 to-primary-600"></div>
+                <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-primary-400 to-primary-600"></div>
 
                 {/* Back Button */}
                 <button
                     onClick={() => step === 2 ? setStep(1) : navigate('/b2b/login')}
-                    className="absolute top-4 left-4 p-2 hover:bg-gray-100 text-gray-500 rounded-full transition-colors z-10"
+                    className="absolute top-3 left-3 p-1.5 hover:bg-gray-100 text-gray-500 rounded-full transition-colors z-10"
                 >
-                    <FiArrowLeft size={24} />
+                    <FiArrowLeft size={20} />
                 </button>
 
-                <div className="text-center mb-10">
-                    <div className="w-20 h-20 bg-primary-100 rounded-3xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-primary-50">
-                        <FiLock className="text-primary-600 text-3xl" />
+                <div className="text-center mb-6">
+                    <div className="w-16 h-16 bg-primary-100 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg shadow-primary-50">
+                        <FiLock className="text-primary-600 text-2xl" />
                     </div>
-                    <h1 className="text-2xl font-extrabold text-gray-800 mb-2">
+                    <h1 className="text-2xl font-extrabold text-gray-800 mb-1">
                         {step === 1 ? 'Forgot Password?' : 'Reset Password'}
                     </h1>
-                    <p className="text-gray-500 font-medium tracking-tight">
+                    <p className="text-sm text-gray-500 font-medium tracking-tight">
                         {step === 1
                             ? 'Enter verify your email to receive an OTP'
                             : 'Enter the OTP and your new password'}
@@ -128,18 +128,18 @@ const ForgotPassword = () => {
                 </div>
 
                 {step === 1 ? (
-                    <form onSubmit={handleSendOTP} className="space-y-6">
-                        <div className="space-y-2">
-                            <label className="text-sm font-bold text-gray-700 ml-1">Email Address</label>
+                    <form onSubmit={handleSendOTP} className="space-y-4">
+                        <div className="space-y-1.5">
+                            <label className="text-xs font-bold text-gray-700 ml-1">Email Address</label>
                             <div className="relative group">
-                                <FiMail className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary-500 transition-colors" />
+                                <FiMail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary-500 transition-colors" />
                                 <input
                                     type="email"
                                     required
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
                                     placeholder="vendor@company.com"
-                                    className="w-full pl-12 pr-4 py-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:border-primary-500 focus:bg-white transition-all font-medium"
+                                    className="w-full pl-10 pr-4 py-3 bg-gray-50 border-2 border-transparent rounded-xl focus:border-primary-500 focus:bg-white transition-all font-medium text-sm"
                                 />
                             </div>
                         </div>
@@ -147,17 +147,17 @@ const ForgotPassword = () => {
                         <button
                             type="submit"
                             disabled={isLoading}
-                            className="w-full bg-primary-600 text-white py-4 rounded-2xl font-bold text-lg hover:bg-primary-700 shadow-xl shadow-primary-200 transition-all disabled:opacity-50"
+                            className="w-full bg-primary-600 text-white py-3 rounded-xl font-bold text-base hover:bg-primary-700 shadow-xl shadow-primary-200 transition-all disabled:opacity-50"
                         >
                             {isLoading ? 'Sending OTP...' : 'Send OTP'}
                         </button>
                     </form>
                 ) : (
-                    <form onSubmit={handleResetPassword} className="space-y-6">
-                        <div className="space-y-2">
-                            <label className="text-sm font-bold text-gray-700 ml-1">OTP Code</label>
+                    <form onSubmit={handleResetPassword} className="space-y-4">
+                        <div className="space-y-1.5">
+                            <label className="text-xs font-bold text-gray-700 ml-1">OTP Code</label>
                             <div className="relative group">
-                                <FiCheck className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary-500 transition-colors" />
+                                <FiCheck className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary-500 transition-colors" />
                                 <input
                                     type="text"
                                     required
@@ -165,15 +165,15 @@ const ForgotPassword = () => {
                                     value={otp}
                                     onChange={(e) => setOtp(e.target.value.replace(/[^0-9]/g, ''))}
                                     placeholder="Enter 6-digit code"
-                                    className="w-full pl-12 pr-4 py-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:border-primary-500 focus:bg-white transition-all font-medium tracking-widest text-lg"
+                                    className="w-full pl-10 pr-4 py-3 bg-gray-50 border-2 border-transparent rounded-xl focus:border-primary-500 focus:bg-white transition-all font-medium tracking-widest text-base"
                                 />
                             </div>
                         </div>
 
-                        <div className="space-y-2">
-                            <label className="text-sm font-bold text-gray-700 ml-1">New Password</label>
+                        <div className="space-y-1.5">
+                            <label className="text-xs font-bold text-gray-700 ml-1">New Password</label>
                             <div className="relative group">
-                                <FiLock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary-500 transition-colors" />
+                                <FiLock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary-500 transition-colors" />
                                 <input
                                     type="password"
                                     required
@@ -181,15 +181,15 @@ const ForgotPassword = () => {
                                     value={newPassword}
                                     onChange={(e) => setNewPassword(e.target.value)}
                                     placeholder="Enter new password"
-                                    className="w-full pl-12 pr-4 py-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:border-primary-500 focus:bg-white transition-all font-medium"
+                                    className="w-full pl-10 pr-4 py-3 bg-gray-50 border-2 border-transparent rounded-xl focus:border-primary-500 focus:bg-white transition-all font-medium text-sm"
                                 />
                             </div>
                         </div>
 
-                        <div className="space-y-2">
-                            <label className="text-sm font-bold text-gray-700 ml-1">Confirm Password</label>
+                        <div className="space-y-1.5">
+                            <label className="text-xs font-bold text-gray-700 ml-1">Confirm Password</label>
                             <div className="relative group">
-                                <FiLock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary-500 transition-colors" />
+                                <FiLock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary-500 transition-colors" />
                                 <input
                                     type="password"
                                     required
@@ -197,7 +197,7 @@ const ForgotPassword = () => {
                                     value={confirmPassword}
                                     onChange={(e) => setConfirmPassword(e.target.value)}
                                     placeholder="Confirm new password"
-                                    className="w-full pl-12 pr-4 py-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:border-primary-500 focus:bg-white transition-all font-medium"
+                                    className="w-full pl-10 pr-4 py-3 bg-gray-50 border-2 border-transparent rounded-xl focus:border-primary-500 focus:bg-white transition-all font-medium text-sm"
                                 />
                             </div>
                         </div>
@@ -205,7 +205,7 @@ const ForgotPassword = () => {
                         <button
                             type="submit"
                             disabled={isLoading}
-                            className="w-full bg-primary-600 text-white py-4 rounded-2xl font-bold text-lg hover:bg-primary-700 shadow-xl shadow-primary-200 transition-all disabled:opacity-50"
+                            className="w-full bg-primary-600 text-white py-3 rounded-xl font-bold text-base hover:bg-primary-700 shadow-xl shadow-primary-200 transition-all disabled:opacity-50"
                         >
                             {isLoading ? 'Resetting...' : 'Set New Password'}
                         </button>
